@@ -9,7 +9,10 @@ router = APIRouter()
 
 
 @router.post("/generate")
-async def create_roadmap(file: UploadFile = File(...)):
+async def create_roadmap(
+    user_id: int,
+    file: UploadFile = File(...)
+):
 
     try:
 
@@ -28,11 +31,12 @@ async def create_roadmap(file: UploadFile = File(...)):
         roadmap_text = generate_roadmap(resume_text)
 
         db = SessionLocal()
-
+        
         roadmap_db = Roadmap(
-            filename=file.filename,
-            resume_summary=resume_text[:1000],
-            roadmap_content=roadmap_text
+           user_id=user_id,
+           filename=file.filename,
+           resume_summary=resume_text[:1000],
+           roadmap_content=roadmap_text
         )
 
         db.add(roadmap_db)

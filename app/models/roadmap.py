@@ -7,6 +7,8 @@ class Roadmap(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
+    user_id = Column(Integer)
+
     filename = Column(String)
 
     resume_summary = Column(Text)

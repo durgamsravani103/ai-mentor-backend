@@ -24,6 +24,7 @@ router = APIRouter(
 
 @router.post("/analyze")
 async def analyze_resume(
+    user_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db)
 ):
@@ -109,6 +110,7 @@ Rules:
             }
 
         resume = Resume(
+            user_id=user_id,
             filename=file.filename,
             resume_score=analysis.get(
                 "resume_score",
@@ -153,11 +155,13 @@ Rules:
         db.refresh(resume)
 
         return {
-            "success": True,
-            "resume_id": resume.id,
-            "filename": file.filename,
-            "analysis": analysis
+        "success": True,
+        "user_id": user_id,
+        "resume_id": resume.id,
+        "filename": file.filename,
+         "analysis": analysis
         }
+        
 
     except Exception as e:
 

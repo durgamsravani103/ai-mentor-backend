@@ -5,16 +5,16 @@ from app.ai.gemini_client import model
 
 async def analyze_resume(file):
     try:
-        # Read uploaded PDF
+        
         pdf_content = await file.read()
 
-        # Open PDF
+        
         pdf = fitz.open(
             stream=pdf_content,
             filetype="pdf"
         )
 
-        # Extract text
+        
         resume_text = ""
 
         for page in pdf:
@@ -26,7 +26,7 @@ async def analyze_resume(file):
                 "message": "Could not extract text from resume."
             }
 
-        # Gemini Prompt
+        
         prompt = f"""
 You are an expert Resume Reviewer and Career Mentor.
 
@@ -55,12 +55,12 @@ Rules:
 - Generate a learning roadmap.
 """
 
-        # Call Gemini
+        
         response = model.generate_content(prompt)
 
         result = response.text.strip()
 
-        # Remove markdown if Gemini returns ```json
+      
         result = result.replace("```json", "")
         result = result.replace("```", "")
         result = result.strip()
