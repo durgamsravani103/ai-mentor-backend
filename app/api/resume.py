@@ -85,20 +85,11 @@ Rules:
 
         result = response.text.strip()
 
-        result = result.replace(
-            "```json",
-            ""
-        )
-
-        result = result.replace(
-            "```",
-            ""
-        )
-
+        result = result.replace("```json", "")
+        result = result.replace("```", "")
         result = result.strip()
 
         try:
-
             analysis = json.loads(result)
 
         except Exception:
@@ -112,33 +103,18 @@ Rules:
         resume = Resume(
             user_id=user_id,
             filename=file.filename,
-            resume_score=analysis.get(
-                "resume_score",
-                0
-            ),
+            resume_score=analysis.get("resume_score", 0),
             skills_found=json.dumps(
-                analysis.get(
-                    "skills_found",
-                    []
-                )
+                analysis.get("skills_found", [])
             ),
             missing_skills=json.dumps(
-                analysis.get(
-                    "missing_skills",
-                    []
-                )
+                analysis.get("missing_skills", [])
             ),
             strengths=json.dumps(
-                analysis.get(
-                    "strengths",
-                    []
-                )
+                analysis.get("strengths", [])
             ),
             improvements=json.dumps(
-                analysis.get(
-                    "improvements",
-                    []
-                )
+                analysis.get("improvements", [])
             ),
             career_recommendation=analysis.get(
                 "career_recommendation",
@@ -155,15 +131,18 @@ Rules:
         db.refresh(resume)
 
         return {
-        "success": True,
-        "user_id": user_id,
-        "resume_id": resume.id,
-        "filename": file.filename,
-         "analysis": analysis
+            "success": True,
+            "user_id": user_id,
+            "resume_id": resume.id,
+            "filename": file.filename,
+            "analysis": analysis
         }
-        
 
     except Exception as e:
+
+        print("========== RESUME ERROR ==========")
+        print(type(e))
+        print(e)
 
         raise HTTPException(
             status_code=500,

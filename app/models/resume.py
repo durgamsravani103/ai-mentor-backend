@@ -11,6 +11,8 @@ class Resume(Base):
 
     filename = Column(String)
 
+    resume_text = Column(Text)
+
     resume_score = Column(Integer)
 
     skills_found = Column(Text)
