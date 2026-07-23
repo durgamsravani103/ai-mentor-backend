@@ -1,64 +1,118 @@
-from google.genai import Client
-from dotenv import load_dotenv
-import os
+from app.ai.gemini_client import generate_text
 import json
 
-load_dotenv()
 
-client = Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+def clean_json(text: str):
+    text = text.strip()
+
+    if text.startswith("```json"):
+        text = text.replace("```json", "").replace("```", "").strip()
+
+    return json.loads(text)
 
 
-def generate_interview_questions(resume_text: str):
+# ===========================
+# Generate First Question
+# ===========================
+
+def generate_first_question(resume_text: str):
 
     prompt = f"""
-You are a senior technical interviewer.
+You are a Senior Technical Interviewer.
 
-Read this resume carefully.
+Candidate Resume:
 
-Resume:
 {resume_text}
 
-Generate 10 interview questions based on:
-
-1. Skills
-2. Projects
-3. Technologies
-4. Experience
+Ask ONLY ONE interview question.
 
 Return ONLY JSON.
 
 {{
-  "questions": [
-    {{
-      "id": 1,
-      "question": ""
-    }}
-  ]
+    "question":""
 }}
 """
 
     try:
 
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt
-        )
+        response = generate_text(prompt)
 
-        result = response.text.strip()
+        data = clean_json(response)
 
-        if result.startswith("```json"):
-            result = result.replace("```json", "")
-            result = result.replace("```", "")
-            result = result.strip()
-
-        return json.loads(result)
+        return {
+            "success": True,
+            "question": data["question"]
+        }
 
     except Exception as e:
 
         return {
             "success": False,
-            "message": f"AI Service Busy: {str(e)}",
-            "questions": []
+            "message": str(e)
+        }
+
+
+# ===========================
+# Evaluate Answer + Next Question
+# ===========================
+
+def evaluate_answer(resume_text, question, answer):
+
+    prompt = f"""
+You are an experienced interviewer.
+
+Candidate Resume:
+
+{resume_text}
+
+Current Question:
+
+{question}
+
+Candidate Answer:
+
+{answer}
+
+1. Evaluate the answer.
+2. Give score out of 10.
+3. Give feedback.
+4. Mention strengths.
+5. Mention improvements.
+6. Ask ONLY ONE next interview question.
+
+Return ONLY JSON.
+
+{{
+    "score":8,
+    "feedback":"",
+    "strengths":[
+        ""
+    ],
+    "improvements":[
+        ""
+    ],
+    "next_question":""
+}}
+"""
+
+    try:
+
+        response = generate_text(prompt)
+
+        data = clean_json(response)
+
+        return {
+            "success": True,
+            "score": data["score"],
+            "feedback": data["feedback"],
+            "strengths": data["strengths"],
+            "improvements": data["improvements"],
+            "next_question": data["next_question"]
+        }
+
+    except Exception as e:
+
+        return {
+            "success": False,
+            "message": str(e)
         }
