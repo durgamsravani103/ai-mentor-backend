@@ -14,19 +14,31 @@ from app.api.daily_task import router as daily_task_router
 from app.api.analytics import router as analytics_router
 from app.api.notifications import router as notifications_router
 
+
 Base.metadata.create_all(bind=engine)
+
 
 app = FastAPI(
     title="AI Mentor",
     version="1.0.0"
 )
 
+
+# ============================================================
+# CORS
+# ============================================================
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        # Netlify production frontend
+        "https://peppy-salamander-428568.netlify.app",
+
+        # Local frontend
         "http://localhost:5173",
         "http://localhost:5174",
         "http://localhost:5175",
+
         "http://127.0.0.1:5173",
         "http://127.0.0.1:5174",
         "http://127.0.0.1:5175",
@@ -36,20 +48,69 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+# ============================================================
+# HOME
+# ============================================================
+
 @app.get("/")
 def home():
-    return {"message": "AI Mentor Backend Running Successfully 🚀"}
+    return {
+        "message": "AI Mentor Backend Running Successfully 🚀"
+    }
 
-app.include_router(auth_router, prefix="/api/auth")
-app.include_router(onboarding_router, prefix="/api/onboarding")
-app.include_router(chat_router, prefix="/api/chat")
-app.include_router(resume_router, prefix="/api/resume")
+
+# ============================================================
+# ROUTERS
+# ============================================================
+
+app.include_router(
+    auth_router,
+    prefix="/api/auth"
+)
+
+app.include_router(
+    onboarding_router,
+    prefix="/api/onboarding"
+)
+
+app.include_router(
+    chat_router,
+    prefix="/api/chat"
+)
+
+app.include_router(
+    resume_router,
+    prefix="/api/resume"
+)
 
 # IMPORTANT
-app.include_router(interview_router, prefix="/api")
+app.include_router(
+    interview_router,
+    prefix="/api"
+)
 
-app.include_router(roadmap_router, prefix="/api/roadmap")
-app.include_router(dashboard_router, prefix="/api/dashboard")
-app.include_router(daily_task_router, prefix="/api")
-app.include_router(analytics_router, prefix="/api")
-app.include_router(notifications_router, prefix="/api")
+app.include_router(
+    roadmap_router,
+    prefix="/api/roadmap"
+)
+
+app.include_router(
+    dashboard_router,
+    prefix="/api/dashboard"
+)
+
+app.include_router(
+    daily_task_router,
+    prefix="/api"
+)
+
+app.include_router(
+    analytics_router,
+    prefix="/api"
+)
+
+app.include_router(
+    notifications_router,
+    prefix="/api"
+)
