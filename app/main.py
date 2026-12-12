@@ -1,3 +1,4 @@
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -24,21 +25,14 @@ app = FastAPI(
 )
 
 
-# ============================================================
 # CORS
-# ============================================================
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        # Netlify production frontend
         "https://peppy-salamander-428568.netlify.app",
-
-        # Local frontend
         "http://localhost:5173",
         "http://localhost:5174",
         "http://localhost:5175",
-
         "http://127.0.0.1:5173",
         "http://127.0.0.1:5174",
         "http://127.0.0.1:5175",
@@ -49,10 +43,7 @@ app.add_middleware(
 )
 
 
-# ============================================================
 # HOME
-# ============================================================
-
 @app.get("/")
 def home():
     return {
@@ -60,10 +51,7 @@ def home():
     }
 
 
-# ============================================================
 # ROUTERS
-# ============================================================
-
 app.include_router(
     auth_router,
     prefix="/api/auth"
@@ -74,9 +62,10 @@ app.include_router(
     prefix="/api/onboarding"
 )
 
+# CHAT ROUTER
 app.include_router(
     chat_router,
-    prefix="/api/chat"
+    prefix="/api"
 )
 
 app.include_router(
@@ -84,7 +73,6 @@ app.include_router(
     prefix="/api/resume"
 )
 
-# IMPORTANT
 app.include_router(
     interview_router,
     prefix="/api"
