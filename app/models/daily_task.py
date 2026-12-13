@@ -1,3 +1,4 @@
+
 from sqlalchemy import Column, Integer, String, Boolean
 from app.database import Base
 
@@ -7,10 +8,10 @@ class DailyTask(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    user_id = Column(Integer)
+    user_id = Column(Integer, nullable=False, index=True)
 
-    task = Column(String)
+    task = Column(String, nullable=False)
 
-    status = Column(Boolean, default=False)
+    status = Column(Boolean, default=False, nullable=False)
 
-    day = Column(Integer)
+    day = Column(Integer, nullable=False)
